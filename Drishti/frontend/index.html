@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Drishti — Explainable Diabetic Retinopathy Screening</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <svg class="brand-icon" viewBox="0 0 36 36" width="32" height="32" fill="none" aria-hidden="true">
+        <circle cx="18" cy="18" r="16" stroke="#0F766E" stroke-width="2.2" fill="#F0FDFA" />
+        <path d="M7 18C10.2 12.5 13.8 10 18 10C22.2 10 25.8 12.5 29 18C25.8 23.5 22.2 26 18 26C13.8 26 10.2 23.5 7 18Z" stroke="#0F766E" stroke-width="2" />
+        <circle cx="18" cy="18" r="4.5" fill="#0F766E" />
+        <circle cx="19.5" cy="16.5" r="1.5" fill="#FFFFFF" />
+      </svg>
+      <div>
+        <div class="brand-name">Drishti</div>
+        <div class="brand-sub">ICDR Retinal Triage &amp; XAI Workstation</div>
+      </div>
+    </div>
+    <div class="status-group">
+      <span id="backend-status" class="badge badge-neutral">Checking API...</span>
+      <span class="badge badge-info">ICDR Grades 0–4</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card upload-card">
+      <div class="card-header">
+        <div>
+          <h1>Fundus Screening &amp; Explainability</h1>
+          <p class="muted">Upload a retinal fundus image for Image Quality Assessment (IQA), ICDR grading, DME risk triage, Grad-CAM++ saliency, and SHAP feature attribution.</p>
+        </div>
+        <div class="patient-inputs">
+          <input type="text" id="patient-id" placeholder="Patient ID (e.g. PT-1042)" value="PT-1042" />
+          <select id="eye-side" aria-label="Eye side">
+            <option value="OD (Right Eye)">OD (Right Eye)</option>
+            <option value="OS (Left Eye)">OS (Left Eye)</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Upload retinal fundus image">
+        <input type="file" id="file-input" accept="image/*" hidden />
+        <div class="dropzone-content">
+          <div class="drop-title">Drop a fundus photograph here, or <span class="link-text">browse files</span></div>
+          <div class="drop-hint">Supports PNG, JPG, JPEG • Local simulation fallback active when offline</div>
+        </div>
+      </div>
+
+      <div class="actions-row">
+        <button id="analyze-btn" class="btn btn-primary" disabled>Run Screening &amp; XAI</button>
+        <button id="sample-btn" class="btn btn-secondary" type="button">Load Sample Fundus</button>
+        <button id="clear-btn" class="btn btn-ghost" type="button">Reset</button>
+      </div>
+    </section>
+
+    <section id="results-section" class="results-grid hidden">
+      <div class="card visual-card">
+        <div class="card-title-row">
+          <h2>Fundus &amp; Grad-CAM++ Saliency</h2>
+          <div class="toggle-group">
+            <button id="view-original" class="chip active" type="button">Original</button>
+            <button id="view-gradcam" class="chip" type="button">Grad-CAM++</button>
+          </div>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="fundus-canvas" width="480" height="360"></canvas>
+        </div>
+        <p class="caption">Grad-CAM++ highlights regions contributing most to microaneurysm, hemorrhage, or exudate activation.</p>
+      </div>
+
+      <div class="card triage-card">
+        <h2>Clinical Triage Summary</h2>
+        <div class="kpi-row">
+          <div class="kpi">
+            <div class="kpi-label">ICDR Grade</div>
+            <div id="kpi-grade" class="kpi-value">—</div>
+            <div id="kpi-grade-label" class="kpi-sub">Awaiting scan</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">DME Risk</div>
+            <div id="kpi-dme" class="kpi-value">—</div>
+            <div id="kpi-dme-sub" class="kpi-sub">Macular triage</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">IQA Score</div>
+            <div id="kpi-iqa" class="kpi-value">—</div>
+            <div id="kpi-iqa-sub" class="kpi-sub">Focus &amp; illumination</div>
+          </div>
+        </div>
+
+        <div class="recommendation-box" id="recommendation-box">
+          <strong>Referral Guidance:</strong> <span id="recommendation-text">Upload an image to generate triage guidance.</span>
+        </div>
+
+        <h3>Grade Probability Distribution (ICDR 0–4)</h3>
+        <div id="probs-list" class="probs-list"></div>
+
+        <h3>SHAP Feature Attribution</h3>
+        <div id="shap-list" class="shap-list"></div>
+      </div>
+
+      <div class="card queue-card full-span">
+        <div class="card-title-row">
+          <h2>Screening Queue</h2>
+          <button id="refresh-queue-btn" class="btn btn-secondary btn-sm" type="button">Refresh Queue</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Case ID</th>
+                <th>Patient</th>
+                <th>Eye</th>
+                <th>ICDR Grade</th>
+                <th>DME Risk</th>
+                <th>IQA</th>
+                <th>Source</th>
+              </tr>
+            </thead>
+            <tbody id="queue-tbody">
+              <tr><td colspan="7" class="muted center">No cases screened yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
